@@ -1,0 +1,19 @@
+K,when,class,precision,recall,f1,support
+1,all outage steps,Normal,0.963,0.662,0.785,5090
+1,all outage steps,Outage,1.0,1.0,1.0,1000
+1,all outage steps,Degraded,0.312,0.858,0.458,910
+1,onset step,Normal,0.987,0.638,0.775,480
+1,onset step,Outage,1.0,1.0,1.0,100
+1,onset step,Degraded,0.4,0.967,0.566,120
+2,all outage steps,Normal,0.967,0.401,0.567,3488
+2,all outage steps,Outage,1.0,1.0,1.0,2000
+2,all outage steps,Degraded,0.412,0.969,0.578,1512
+2,onset step,Normal,1.0,0.312,0.476,304
+2,onset step,Outage,1.0,1.0,1.0,200
+2,onset step,Degraded,0.484,1.0,0.652,196
+3,all outage steps,Normal,0.959,0.149,0.257,2336
+3,all outage steps,Outage,1.0,1.0,1.0,3000
+3,all outage steps,Degraded,0.453,0.991,0.622,1664
+3,onset step,Normal,1.0,0.093,0.169,162
+3,onset step,Outage,1.0,1.0,1.0,300
+3,onset step,Degraded,0.618,1.0,0.764,238

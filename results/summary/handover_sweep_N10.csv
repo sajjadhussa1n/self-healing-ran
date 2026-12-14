@@ -1,0 +1,11 @@
+config,floor,S3,S6,S3_excess,S3_excess_over_floor,floor_exceeds_S3_excess
+no offset,22.81,63.72,27.57,40.91,1.79,False
+A3 1 dB,12.23,51.63,16.6,39.4,3.22,False
+A3 2 dB,5.97,40.59,10.05,34.62,5.8,False
+A3 3 dB (reported),2.82,31.1,6.19,28.28,10.03,False
+A3 6 dB,0.31,14.31,1.47,14.0,45.16,False
+A3 10 dB,0.03,5.59,0.31,5.56,185.33,False
+A3 15 dB,0.03,1.77,0.1,1.74,58.0,False
+A3 20 dB,0.03,0.88,0.08,0.85,28.33,False
+3 dB + L3 filter 0.5,0.9,7.76,1.73,6.86,7.62,False
+3 dB + TTT 2,0.74,2.89,1.57,2.15,2.91,False

@@ -1,0 +1,10 @@
+K,agent,dCoverage,dCoverage_ci,S_f_agent,S_f_random,p_S_f,S_s_agent,S_s_random,p_S_s
+1,"DQN, single (zero-shot)",1.92,0.22,9.8,7.6,0.2,8.6,5.2,0.027
+1,"PPO, single (zero-shot)",1.18,0.25,16.8,7.6,0.0,12.8,5.2,0.0
+1,"DQN, concurrency-matched",1.77,0.23,7.6,7.6,1.0,7.0,5.2,0.2327
+2,"DQN, single (zero-shot)",2.31,0.31,8.0,6.0,0.1934,7.4,5.4,0.1742
+2,"PPO, single (zero-shot)",2.16,0.33,18.2,6.0,0.0,16.4,5.4,0.0
+2,"DQN, concurrency-matched",3.01,0.31,15.4,6.0,0.0,15.0,5.4,0.0
+3,"DQN, single (zero-shot)",1.36,0.36,5.4,6.4,0.5682,4.8,4.4,0.8679
+3,"PPO, single (zero-shot)",2.02,0.38,16.4,6.4,0.0,12.6,4.4,0.0
+3,"DQN, concurrency-matched",3.61,0.36,18.2,6.4,0.0,18.2,4.4,0.0

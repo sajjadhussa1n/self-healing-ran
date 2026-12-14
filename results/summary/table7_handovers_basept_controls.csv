@@ -1,0 +1,15 @@
+Method,Initial_HO,Further_HO,Collateral_HO,Restored,Attributable_HO,HO_per_restored
+No action,14.14,0.0,0.0,0.0,0.0,
+S1: fixed,14.22,0.0,0.81,1.27,0.81,0.64
+S2: proportional,14.21,0.01,0.78,1.39,0.79,0.57
+S3: best neighbour,14.19,16.6,4.91,1.76,21.51,12.21
+S4: simultaneous,14.19,6.09,2.48,1.52,8.57,5.65
+S5: tilt only,14.18,0.75,0.11,1.44,0.86,0.6
+S6: joint P+T,14.18,0.84,0.18,1.51,1.02,0.67
+PPO,14.19,8.72,3.86,3.06,12.57,4.11
+DQN,14.19,1.25,1.37,3.72,2.62,0.7
+"BASE-PT, cost-aware, strategy power caps",14.21,2.4,11.35,5.6,13.75,2.46
+"BASE-PT, cost-aware, w_ho = 1.0",14.21,0.77,14.79,5.8,15.56,2.68
+"BASE-PT, cost-aware, w_ho = 2.0",14.22,0.25,14.61,5.95,14.85,2.5
+BASE-PT,14.22,20.31,58.36,5.92,78.68,13.28
+"BASE-PT, cost-aware reward",14.22,0.04,18.79,5.96,18.83,3.16

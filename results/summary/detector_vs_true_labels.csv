@@ -1,0 +1,31 @@
+K,Method,Coverage_true,Coverage_detector,S_s_true,S_s_detector
+1,No action,94.0,94.0,0.0,0.0
+1,S1: fixed,95.0,95.0,0.2,0.2
+1,S2: proportional,95.0,95.0,0.8,0.8
+1,S3: best neighbour,95.4,95.4,0.2,0.2
+1,S4: simultaneous,95.1,95.1,0.8,0.8
+1,S5: tilt only,95.4,95.4,2.8,2.8
+1,S6: joint P+T,95.5,95.5,3.4,3.4
+1,"DQN, single (zero-shot)",97.6,97.6,8.6,8.6
+1,"PPO, single (zero-shot)",96.9,96.9,12.8,12.8
+1,"DQN, concurrency-matched",97.5,97.5,7.0,7.0
+2,No action,91.4,91.4,0.0,0.0
+2,S1: fixed,92.7,92.7,0.0,0.0
+2,S2: proportional,93.1,93.0,0.0,0.0
+2,S3: best neighbour,94.0,93.9,0.8,0.2
+2,S4: simultaneous,93.3,93.2,0.8,0.2
+2,S5: tilt only,92.2,92.2,0.8,0.8
+2,S6: joint P+T,92.2,92.1,1.0,0.6
+2,"DQN, single (zero-shot)",96.3,96.1,7.4,6.4
+2,"PPO, single (zero-shot)",96.1,96.0,16.4,14.4
+2,"DQN, concurrency-matched",97.0,96.8,15.0,13.2
+3,No action,90.2,90.2,0.0,0.0
+3,S1: fixed,91.9,91.9,0.0,0.0
+3,S2: proportional,92.7,92.4,0.0,0.0
+3,S3: best neighbour,93.3,93.3,1.0,0.8
+3,S4: simultaneous,92.2,92.1,0.2,0.2
+3,S5: tilt only,90.7,90.7,0.8,1.0
+3,S6: joint P+T,90.8,90.8,1.2,0.8
+3,"DQN, single (zero-shot)",94.8,94.8,4.8,4.6
+3,"PPO, single (zero-shot)",95.4,95.3,12.6,11.6
+3,"DQN, concurrency-matched",97.0,96.8,18.2,15.8

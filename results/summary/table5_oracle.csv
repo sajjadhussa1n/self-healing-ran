@@ -1,0 +1,4 @@
+K,n,Oracle_S_f,Oracle_S_f_ci,Oracle_S_s,Oracle_coverage,no_improving_all_steps,no_improving_outage_steps,oracle_null_share,improving_steps_per_episode,dqn_single_S_f,ppo_single_S_f,dqn_matched_S_f,best_fixed_S_f
+1,500,17.4,3.3,17.4,98.2,78.2,77.0,76.2,1.48,9.8,16.8,7.6,3.4
+2,500,17.6,3.3,17.6,97.6,79.0,78.0,77.0,1.7,8.0,18.2,15.4,1.0
+3,500,22.2,3.6,22.2,97.6,78.1,76.8,76.5,1.78,5.4,16.4,18.2,1.2

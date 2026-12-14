@@ -1,0 +1,10 @@
+K,agent,oracle_S_f,agent_S_f,gap_points,oracle_only,agent_only,mcnemar_p
+1,"DQN, single (zero-shot)",17.4,9.8,7.6,55,17,0.0
+1,"PPO, single (zero-shot)",17.4,16.8,0.6,51,48,0.8408
+1,"DQN, concurrency-matched",17.4,7.6,9.8,59,10,0.0
+2,"DQN, single (zero-shot)",17.6,8.0,9.6,63,15,0.0
+2,"PPO, single (zero-shot)",17.6,18.2,-0.6,43,46,0.8323
+2,"DQN, concurrency-matched",17.6,15.4,2.2,40,29,0.2284
+3,"DQN, single (zero-shot)",22.2,5.4,16.8,92,8,0.0
+3,"PPO, single (zero-shot)",22.2,16.4,5.8,66,37,0.0055
+3,"DQN, concurrency-matched",22.2,18.2,4.0,41,21,0.0151

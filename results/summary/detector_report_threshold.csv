@@ -1,0 +1,4 @@
+class,precision,recall,f1,support
+Normal,0.923,0.986,0.954,42414
+Outage,1.0,1.0,1.0,6000
+Degraded,0.506,0.15,0.231,4086
