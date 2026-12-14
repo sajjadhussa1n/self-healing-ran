@@ -13,7 +13,7 @@
 
 Sajjad Hussain and Conor Brennan
 
-*Under review at IEEE Access (manuscript Access-2026-48216)*
+*Under review at IEEE Access*
 
 <img src="docs/figures/fig1_system_model.png" width="480" alt="Seven-cell network with one failed base station under 8 dB shadowing">
 
