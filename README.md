@@ -1,331 +1,170 @@
 <div align="center">
 
 # Self-Healing RAN
-### Deep Reinforcement Learning for 5G Radio Access Network Self-Healing
+
+### Deep Reinforcement Learning for Concurrent Cell Outage Compensation with Neighbourhood-Relative Strategies
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org)
-[![Stable-Baselines3](https://img.shields.io/badge/SB3-2.0+-green.svg)](https://stable-baselines3.readthedocs.io)
+[![Stable-Baselines3](https://img.shields.io/badge/SB3-2.2+-green.svg)](https://stable-baselines3.readthedocs.io)
 [![Gymnasium](https://img.shields.io/badge/Gymnasium-0.29+-purple.svg)](https://gymnasium.farama.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Paper](https://img.shields.io/badge/Paper-IEEE_WCL-orange.svg)](docs/paper_preprint.pdf)
-[![Colab](https://img.shields.io/badge/Run_in-Google_Colab-F9AB00.svg?logo=googlecolab)](https://colab.research.google.com/github/YOUR_USERNAME/self-healing-ran/blob/main/notebooks/03_rl_training.ipynb)
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC_BY--NC_4.0-lightgrey.svg)](LICENSE)
+[![Open in Colab](https://img.shields.io/badge/Run_in-Google_Colab-F9AB00.svg?logo=googlecolab)](https://colab.research.google.com/github/sajjadhussa1n/self-healing-ran/blob/main/notebooks/self_healing_ran_reproduction.ipynb)
 
-<br>
+Sajjad Hussain and Conor Brennan
 
-**Joint Outage Detection and Compensation for Self-Healing 5G RAN via Deep Reinforcement Learning**
+*Under review at IEEE Access (manuscript Access-2026-48216)*
 
-*Submitted to IEEE Wireless Communications Letters, 2026*
-
-<br>
-
-![5G RAN Outage Compensation](docs/figures/system_model.png)
+<img src="docs/figures/fig1_system_model.png" width="480" alt="Seven-cell network with one failed base station under 8 dB shadowing">
 
 </div>
 
----
+This repository contains the simulator, the agents and every experiment behind the paper. One notebook, `notebooks/self_healing_ran_reproduction.ipynb`, defines the complete model and reproduces every table and figure.
 
-## What This Project Does
+## What the paper does
 
-When a base station (BS) fails in a 5G network, user equipment (UEs) in its
-coverage area lose connectivity. This project builds an **autonomous self-healing
-system** that:
+When a base station fails, the users it served are left in outage, and nearby cells have to cover the hole by raising their transmit power or changing their antenna tilt. Failures can also happen together, for example when sites share a power supply or backhaul link.
 
-1. **Detects** the outage in real-time using observable network KPIs
-2. **Classifies** each BS as Normal, Outage (root cause), or Degraded (collateral victim)
-3. **Compensates** by learning an optimal joint power + antenna tilt policy
-4. **Outperforms** all hand-crafted heuristic strategies by a significant margin
+The paper formulates cell outage compensation as a choice among six parameterised **strategies**, each defined relative to the neighbourhood of a failed cell. Because a strategy is applied around every failed cell, one policy with seven actions (six strategies and a null action) can act on any number of simultaneous failures, and the number of actions does not grow with the network.
 
-### Key Results at a Glance
+The evaluation uses a seven-cell network with spatially correlated log-normal shadowing (σ_SF = 8 dB) and compares
 
-| Method | Coverage | Solve Rate | Avg Steps |
-|--------|----------|------------|-----------|
-| No Healing | 91.5% | 0.0% | — |
-| Best Heuristic (S3) | 97.0% | 5.0% | 8.5 |
-| PPO Agent | 98.0% | 51.8% | 5.9 |
-| **DQN Agent (ours)** | **99.1%** | **54.0%** | **5.1** |
+* a DQN and a PPO agent that choose among the strategies,
+* the six strategies applied as fixed policies, and a uniformly random choice among them,
+* a greedy one-step oracle over the same strategies,
+* BASE-PT, a continuous controller that sets the power and tilt of every cell directly, in four versions (the DQN's reward, a cost-aware reward, the cost-aware reward with the strategies' power caps, and the concurrency curriculum) and with two higher handover costs,
 
-> The DQN agent achieves **54% full coverage restoration** vs **5% for the best
-> heuristic** — an **11× improvement in solve rate** — while using **less
-> power boost** than naive strategies.
+and tests robustness to small-scale fading the agents never saw in training and to errors in outage detection.
 
----
+## Main results
 
-## System Architecture
+All results use σ_SF = 8 dB shadowing and the same 500 test episodes for every method. Coverage is the share of the 100 users above 0 dB SINR. Sustained resolution is the share of episodes in which no user is left in outage for three consecutive steps.
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                   5G Radio Network                      │
-│   7 Base Stations • 100 UEs • Hexagonal Topology        │
-│   Log-distance Path Loss • 3GPP Antenna Model           │
-└──────────────────────┬──────────────────────────────────┘
-                       │ KPI streams (E2 interface)
-                       ▼
-┌─────────────────────────────────────────────────────────┐
-│              Cell Outage Detection (COD)                │
-│                                                         │
-│  Features: UE count, PRB load, delta UE,                │
-│            neighbour KPIs (E2-observable only)          │
-│                                                         │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐   │
-│  │  Threshold   │  │   Logistic   │  │    Random    │   │
-│  │     Rule     │  │  Regression  │  │    Forest    │   │
-│  │ F1=1.0/0.1   │  │ F1=1.0/0.65  │  │ F1=1.0/0.65  │   │
-│  │(Out/Deg)     │  │ (Out/Deg)    │  │ (Out/Deg)    │   │
-│  └──────────────┘  └──────────────┘  └──────────────┘   │
-│                                                         │
-│  3-Class Output: Normal (0) / Outage (1) / Degraded (2) │
-└──────────────────────┬──────────────────────────────────┘
-                       │ which BS failed + confidence
-                       ▼
-┌─────────────────────────────────────────────────────────┐
-│           Cell Outage Compensation (COC)                │
-│                                                         │
-│  State (52D): Per-BS KPIs + COD output + global stats   │
-│                                                         │
-│  Actions (7):                                           │
-│    0: Do Nothing                                        │
-│    1: Fixed Power Boost (all neighbours)                │
-│    2: Proportional Power Boost                          │
-│    3: Best Single Neighbour Boost ← best heuristic      │
-│    4: Simultaneous Frozen-Snapshot Boost                │
-│    5: Tilt Reduction Only ← key for centre BS           │
-│    6: Joint Power + Tilt ← most sophisticated           │
-│                                                         │
-│  ┌─────────────────────┐  ┌─────────────────────────┐   │
-│  │    DQN Agent        │  │      PPO Agent          │   │
-│  │  [256→256→128→7]    │  │   [256→256→128→7]       │   │
-│  │  Cov: 99.1%         │  │   Cov: 98%              │   │
-│  │  Solve: 54.0%       │  │   Solve: 51.8%          │   │
-│  └─────────────────────┘  └─────────────────────────┘   │
-└─────────────────────────────────────────────────────────┘
-```
+**Single failure (K = 1)**
 
----
+| Method | Mean coverage | 5th-percentile coverage | Sustained resolution |
+|---|---|---|---|
+| No action | 94.0% | 90.0% | 0.0% |
+| Best fixed strategy (S6, joint power and tilt) | 95.5% | 90.0% | 3.4% |
+| Random choice among the strategies | 95.7% | 92.0% | 5.2% |
+| PPO | 96.9% | 93.0% | 12.8% |
+| DQN | 97.6% | 94.0% | 8.6% |
 
-## Quick Start
+**Three simultaneous failures (K = 3)**
 
-### Option 1 — Google Colab (Recommended, zero setup)
+| Method | Mean coverage | 5th-percentile coverage | Sustained resolution |
+|---|---|---|---|
+| No action | 90.2% | 86.0% | 0.0% |
+| Best fixed strategy | 93.3% | 88.0% | 1.2% |
+| Random choice among the strategies | 93.4% | 87.0% | 4.4% |
+| DQN trained on single failures (zero-shot) | 94.8% | 89.0% | 4.8% |
+| PPO trained on single failures (zero-shot) | 95.4% | 90.0% | 12.6% |
+| DQN trained with concurrent failures | 97.0% | 92.0% | 18.2% |
 
-| Notebook | Description | Open |
-|----------|-------------|------|
-| 01 — Network Simulation | Radio network environment, BS outage, 6 compensation strategies | [![Colab](https://img.shields.io/badge/Open-Colab-F9AB00.svg?logo=googlecolab)](https://colab.research.google.com/github/sajjadhussa1n/self-healing-ran/notebooks/01_network_simulation.ipynb) |
-| 02 — COD Pipeline | KPI dataset generation, 3-class classifier training | [![Colab](https://img.shields.io/badge/Open-Colab-F9AB00.svg?logo=googlecolab)](https://colab.research.google.com/github/sajjadhussa1n/self-healing-ran/notebooks/02_cod_pipeline.ipynb) |
-| 03 — RL Training | DQN/PPO training, evaluation vs heuristics | [![Colab](https://img.shields.io/badge/Open-Colab-F9AB00.svg?logo=googlecolab)](https://colab.research.google.com/github/sajjadhussa1n/self-healing-ran/notebooks/03_rl_training.ipynb) |
+The best fixed strategy differs by metric at K = 3. S3 gives the highest coverage and S6 the highest sustained resolution.
 
-### Option 2 — Local Installation
+**What the comparisons show**
 
-```bash
-# Clone the repository
-git clone https://github.com/sajjadhussa1n/self-healing-ran.git
-cd self-healing-ran
+* Learning adds coverage over random selection at every K. It also adds resolution for PPO at every K and for the concurrency-trained DQN at K = 2 and 3 (p < 0.001, exact McNemar test on the same episodes).
+* A greedy one-step oracle over the same strategies first resolves only 17.4%, 17.6% and 22.2% of episodes at K = 1, 2 and 3. PPO cannot be told apart from it at K = 1 and 2, and the best agent is 4.0 points short at K = 3.
+* Continuous per-cell control resolves far more episodes, 96.0% under a single failure with a cost-aware reward and 74.2% when limited to the strategies' power caps. It needs at least 3.5 times as many handovers per user restored (at least 2.46 against 0.70 for the DQN), most of them for users the failure never stranded, and this holds with a handover cost raised four and eight times.
+* Across three training runs, the concurrency-trained DQN sustains 18.67 ± 0.42% at K = 3 against 5.67 ± 3.00% for the DQN trained on single failures.
 
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# venv\Scripts\activate   # Windows
+The full tables are in `results/summary/`, and the section below says which file gives each table of the paper.
 
-# Install dependencies
-pip install -r requirements.txt
-
-# Run the script
-python3 main.py
-```
-
----
-
-## Detailed Results
-
-### Coverage Comparison
-
-![Coverage Comparison](docs/figures/coverage_comparison.png)
-
-### Training Curves (DQN vs PPO)
-
-![Training Curves](docs/figures/training_curves.png)
-
-> DQN reaches **99%+ coverage within 1,800 episodes** and maintains it stably.
-> PPO converges faster initially but plateaus lower.
-
-### Per-BS Performance Heatmap
-
-![Per-BS Heatmap](docs/figures/per_bs_heatmap.png)
-
-> DQN achieves consistent **99%+ coverage across all 7 BS failure scenarios**,
-> including the geometrically challenging centre BS (BS-0) where power-only
-> heuristics struggle due to the symmetric interference trap.
-
-### Agent Action Preferences
-
-![Action Analysis](docs/figures/action_distribution.png)
-
-> The DQN agent autonomously discovers that:
-> - **S3 (Best Neighbour)** is optimal for edge BS outage
-> - **S5 (Tilt Reduction)** is optimal for centre BS outage
->
-> This geometry-aware behaviour emerges from reward-driven learning
-> without any explicit encoding of the network topology.
-
-### COD Performance
-
-| Classifier | Normal F1 | Outage F1 | Degraded F1 | Accuracy |
-|------------|-----------|-----------|-------------|----------|
-| Threshold Rule | 0.960 | 1.000 | 0.106 | 0.928 |
-| Logistic Regression | 0.954 | 1.000 | 0.649 | 0.924 |
-| **Random Forest** | **0.955** | **1.000** | **0.651** | **0.924** |
-
----
-
-## Novel Contributions
-
-This project makes the following contributions:
-
-**An integrated three-class COD with DRL-COC pipeline:**
-A classifier distinguishing root-cause outage from collat
-erally degraded neighbours feeds directly into the DRL
-agent’s observation state.
-
-**Joint Power + Tilt Action Space:**
-A joint power-and-tilt action space, with the agent shown
-to learn a geometry-aware policy achieving superior coverage, full network restoration, and compensation energy efficiency than heuristic baselines.
-
----
-
-## Technical Details
-
-### Network Environment
-
-```
-Topology     : 7-BS hexagonal (1 centre + 6 vertices)
-ISD          : 350m
-UEs          : 100, Gaussian clustered (σ=60m)
-Path loss    : Log-distance (n=3.5, f=2.1 GHz)
-Antenna      : 3GPP TR 36.942 vertical pattern
-Tilt range   : 6° – 25° (nominal 15°)
-TX power     : 43 dBm
-Noise        : -104 dBm
-```
-
-### COD Feature Design
-
-```
-Own-cell (5) : ue_count, prb_load, ue_ratio,
-               delta_ue_count, delta_prb_load
-Neighbours   : ue_count, delta_ue, mean_sinr,
-(12 total)     prb_load × 3 nearest BSs
-
-   Deliberately excluded:
-    mean_sinr (own cell) — collapses to 0 on outage
-    outage_ues flag      — circular reasoning
-    tx_power             — directly reveals failure
-```
-
-### RL Configuration
-
-```
-Algorithm    : DQN (primary), PPO (comparison)
-State space  : 52-dimensional normalised vector
-Action space : 7 discrete compensation strategies
-Network      : MLP [256 → 256 → 128 → 7]
-Training     : 50,000 timesteps (~84 minutes, CPU)
-Curriculum   : Edge BSs first 2,500 episodes
-Discount     : γ = 0.95
-```
-
-### Reward Function
-
-```
-r = +2.0 × n_rescued_UEs      (primary signal)
-  - 1.5 × n_collateral_UEs    (safety constraint)
-  + 5.0 × Δcoverage           (continuity)
-  + 1.0 × above_baseline      (maintenance)
-  + 10.0 (success bonus)
-  -  5.0 (timeout penalty)
-```
-
----
-
-## Project Structure
+## Repository contents
 
 ```
 self-healing-ran/
 ├── README.md
+├── LICENSE
 ├── requirements.txt
 ├── notebooks/
-│   ├── 01_network_simulation.ipynb   # Environment + strategies
-│   ├── 02_cod_pipeline.ipynb         # COD dataset + classifiers
-│   └── 03_rl_training.ipynb          # DQN/PPO training + eval
-├── src/
-│   ├── utils/                        # SimConfig
-│   ├── network/                      # BS, UE, RadioNetwork
-│   ├── detection/                    # KPILogger, COD classifiers
-│   ├── compensation/                 # 6 heuristic strategies
-│   ├── environment/                  # Gymnasium wrapper
-│   └── agents/                       # DQN/PPO training
-├── models/                           # Pre-trained model weights
-├── results/                          # Evaluation CSVs and plots
-└── docs/                             # Paper, figures
+│   └── self_healing_ran_reproduction.ipynb   complete model and every experiment (E1 to E11)
+├── results/
+│   └── summary/                              every table of the paper as CSV
+├── models/
+│   └── seed_42/                              trained agents used in the paper
+└── docs/
+    └── figures/                              Figs. 1 to 4 of the paper (PDF and PNG)
 ```
 
----
+## How to reproduce
+
+1. Open the notebook in Google Colab with the badge above, or in any Python 3.10+ environment with `pip install -r requirements.txt`. A CPU runtime is enough.
+2. In the **CONTROL** cell, set `QUICK = True` and switch every experiment on, then run all cells. This checks the whole notebook end to end at toy sizes. The numbers it prints are not meaningful.
+3. Set `QUICK = False` and run the experiments in the sessions listed in the notebook's first cell, switching on only the cells listed for each session. Every experiment resumes after a disconnect, evaluations from their per-episode files and training from 5,000-step checkpoints.
+
+Results are written to `MyDrive/self-healing-ran-results/` on Colab, or to `./results/` elsewhere. To skip training, copy the files in `models/seed_42/` to `<results folder>/models/seed_42/` before running the evaluation cells.
+
+| Cell | Experiment | Paper |
+|---|---|---|
+| E1 | train DQN, PPO and the concurrency-trained DQN (seed 42), with training logs | Fig. 2, all agents |
+| E2 | the same agents with two further seeds | Table 4 |
+| E3 | every method at K = 1, 2, 3; executed handovers; agents without the hold rule | Table 3, Fig. 3, Table 7, Section IV-A |
+| E4 | the DQN's actions by failure geometry | Fig. 4, Section IV-C |
+| E5 | greedy oracle on the same episodes as the agents, paired test | Table 5, Sections IV-C and IV-E |
+| E6 | BASE-PT with the DQN's reward, a cost-aware reward and the concurrency curriculum | Tables 6 and 7 |
+| E6b | BASE-PT limited to the strategies' power caps, and with handover cost 1.0 and 2.0 | Tables 6 and 7, Section IV-F |
+| E7 | every method under multipath (N_f = 10 and 1), never seen in training | Table 8, Section IV-G |
+| E8 | outage detector at σ_SF = 8, and every method on its labels | Section III-A |
+| E8b | injected detection errors (missed, false and wrong failed cell) | Section III-A |
+| E9 | spread over the training seeds | Table 4 |
+| E10 | figures and export of every table | Figs. 2 to 4 |
+| E11 | random choice among the seven actions, paired with the agents | Table 3, Fig. 3, Sections IV-B and IV-D |
+
+## Where each number in the paper comes from
+
+| Paper | File in `results/summary/` |
+|---|---|
+| Table 3, Fig. 3 | `table3_recovery.csv`, random-choice row from `table_random_policy.csv` |
+| Table 4 | `table4_seeds.csv`, `table4_seeds_per_seed.csv` |
+| Table 5 | `table5_oracle.csv`, `table5_oracle_paired.csv`, `oracle_by_geometry.csv` |
+| Table 6 | `table6_basept.csv`, `table6b_basept_controls.csv` |
+| Table 7 | `table7_handovers.csv`, `table7_handovers_with_basept.csv`, `table7_handovers_basept_controls.csv` |
+| Table 8 | `table8_multipath_N10.csv`, `table8_multipath_N1.csv`, `handover_sweep_N1.csv`, `handover_sweep_N10.csv` |
+| Fig. 4 | `fig4_action_distribution.csv` |
+| Section III-A | `detector_report_*.csv`, `detector_feature_importance.csv`, `detector_in_the_loop_detection.csv`, `detector_vs_true_labels.csv`, `table3_recovery_detector_in_loop.csv`, `table_misdetection.csv` |
+| Section IV-A (no hold rule) | `stability_without_hold_rule.csv` |
+| Sections IV-B and IV-D (agents against random choice) | `table_random_policy_paired.csv` |
+
+Fig. 2 is drawn from the training logs that E1 writes to `models/seed_42/logs/`. The figures in `docs/figures/` are the versions printed in the paper, restyled from the same data as the notebook's E10 output.
+
+## Simulation setup
+
+| Item | Value |
+|---|---|
+| Layout | 7 hexagonal cells, 350 m inter-site distance, 100 users in Gaussian clusters (60 m) |
+| Heights | base station 25 m, user 1.5 m |
+| Radio | 2.1 GHz, 10 MHz, 43 dBm, noise −104 dBm, path-loss exponent 3.5 |
+| Antenna | 3GPP vertical pattern (TR 36.814), 15° beamwidth, 20 dB side-lobe attenuation, tilt 6° to 25° (nominal 15°) |
+| Shadowing | log-normal, σ_SF = 8 dB, Gudmundson correlation with 50 m decorrelation, 0.5 inter-site correlation |
+| Multipath (robustness test only) | per-step gain from Γ(N_f, 1/N_f), N_f = 10 and 1 |
+| Outage | SINR below 0 dB |
+| Handovers | counted when another cell exceeds the serving cell by a 3 dB A3 offset |
+| Agents | MLP with layers of 256, 256 and 128 units, 50,000 training steps, Stable-Baselines3 |
+
+## Earlier version
+
+The version of this code that accompanied the earlier IEEE Wireless Communications Letters submission (June 2026) used a channel without shadowing. It is kept in the repository history under the release `v1.0-wcl`. Its results are superseded by the ones above.
 
 ## Citation
 
-If you use this work in your research, please cite:
-
 ```bibtex
-@article{HussainS2026selfhealing,
-  title   = {Joint Outage Detection and Compensation for Self-Healing 5G RAN via Deep Reinforcement Learning},
-  author  = {Sajjad Hussain},
-  journal = {IEEE Wireless Communications Letters},
+@article{hussain2026concurrent,
+  title   = {Deep Reinforcement Learning for Concurrent Cell Outage Compensation with Neighbourhood-Relative Strategies},
+  author  = {Hussain, Sajjad and Brennan, Conor},
+  journal = {IEEE Access},
   year    = {2026},
-  note    = {Submitted}
+  note    = {Under review}
 }
 ```
 
----
+## Contact
 
-## Requirements
+Sajjad Hussain, School of Electrical Engineering and Computer Science (SEECS), National University of Sciences and Technology (NUST), Islamabad, Pakistan. sajjad.hussain2@seecs.edu.pk
 
-```
-python>=3.10
-numpy>=1.24
-matplotlib>=3.7
-scipy>=1.10
-pandas>=2.0
-gymnasium>=0.29
-stable-baselines3>=2.0
-scikit-learn>=1.3
-torch>=2.0
-```
-
----
-
-## 📬 Contact
-
-**Dr. Sajjad Hussain**
-- 📧 sajjad.hussain2@seecs.edu.pk
-- 💼 [LinkedIn](https://www.linkedin.com/in/sajjad-hussain-07977748/)
-- 🔬 [Google Scholar](https://scholar.google.com/citations?user=WPmIWr0AAAAJ)
-
-**Affiliation:** School of Electrical Engineering and Computer Science (SEECS), National University of Sciences and Technology (NUST), Pakistan
-
-*This project is part of ongoing research in autonomous 5G network
-management and intelligent RAN design.*
-
----
+Conor Brennan, School of Electronic Engineering, Dublin City University, Dublin, Ireland. conor.brennan@dcu.ie
 
 ## License
 
-This project is licensed under the Creative Commons Attribution–NonCommercial 4.0 International License (CC BY-NC 4.0)
-See [LICENSE](LICENSE) for details.
-
----
-
-<div align="center">
-
-**⭐ If this project helped your research, please consider starring the repo ⭐**
-
-*Built with Python • Stable-Baselines3 • Gymnasium • scikit-learn*
-
-</div>
+This project is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0). See [LICENSE](LICENSE).
