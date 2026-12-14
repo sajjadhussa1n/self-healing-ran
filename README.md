@@ -7,7 +7,8 @@
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org)
 [![Stable-Baselines3](https://img.shields.io/badge/SB3-2.2+-green.svg)](https://stable-baselines3.readthedocs.io)
 [![Gymnasium](https://img.shields.io/badge/Gymnasium-0.29+-purple.svg)](https://gymnasium.farama.org)
-[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC_BY--NC_4.0-lightgrey.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![arXiv](https://img.shields.io/badge/arXiv-2606.30031-b31b1b.svg)](https://arxiv.org/abs/2606.30031)
 [![Open in Colab](https://img.shields.io/badge/Run_in-Google_Colab-F9AB00.svg?logo=googlecolab)](https://colab.research.google.com/github/sajjadhussa1n/self-healing-ran/blob/main/notebooks/self_healing_ran_reproduction.ipynb)
 
 Sajjad Hussain and Conor Brennan
@@ -145,7 +146,7 @@ Fig. 2 is drawn from the training logs that E1 writes to `models/seed_42/logs/`.
 
 ## Earlier version
 
-The version of this code that accompanied the earlier IEEE Wireless Communications Letters submission (June 2026) used a channel without shadowing. It is kept in the repository history under the release `v1.0-wcl`. Its results are superseded by the ones above.
+An earlier version of this work is available as the preprint [*Joint Outage Detection and Compensation for Self-Healing 5G RAN via Deep Reinforcement Learning*](https://arxiv.org/abs/2606.30031) (arXiv:2606.30031, June 2026). The code that accompanied it used a channel without shadowing and is kept in the repository history under the release `v1.0-arxiv`. Its results are superseded by the ones above.
 
 ## Citation
 
@@ -159,6 +160,19 @@ The version of this code that accompanied the earlier IEEE Wireless Communicatio
 }
 ```
 
+The earlier preprint:
+
+```bibtex
+@misc{hussain2026joint,
+  title         = {Joint Outage Detection and Compensation for Self-Healing 5G RAN via Deep Reinforcement Learning},
+  author        = {Hussain, Sajjad},
+  year          = {2026},
+  eprint        = {2606.30031},
+  archivePrefix = {arXiv},
+  primaryClass  = {eess.SP}
+}
+```
+
 ## Contact
 
 Sajjad Hussain, School of Electrical Engineering and Computer Science (SEECS), National University of Sciences and Technology (NUST), Islamabad, Pakistan. sajjad.hussain2@seecs.edu.pk
@@ -167,4 +181,4 @@ Conor Brennan, School of Electronic Engineering, Dublin City University, Dublin,
 
 ## License
 
-This project is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0). See [LICENSE](LICENSE).
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
