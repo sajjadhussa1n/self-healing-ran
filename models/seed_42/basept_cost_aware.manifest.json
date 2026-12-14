@@ -1,0 +1,58 @@
+{
+  "name": "basept_cost_aware",
+  "algo": "SAC",
+  "seed": 42,
+  "episode_offset": 0,
+  "failure_curriculum": false,
+  "curriculum_breaks": [
+    2500,
+    4375
+  ],
+  "timesteps": 50000,
+  "training_minutes": 37.6,
+  "resumed_from": 15000,
+  "training_protocol": "terminate at first zero outage, no hold rule",
+  "env": "ContinuousCOCEnv",
+  "env_kwargs": {
+    "cost_weights": [
+      0.25,
+      0.5
+    ]
+  },
+  "channel": {
+    "sigma_sf_db": 8.0,
+    "fading_blocks": 0,
+    "serving_estimate_sees_shadowing": false
+  },
+  "train_config": {
+    "total_timesteps": 50000,
+    "learning_rate": 0.0003,
+    "batch_size": 128,
+    "buffer_size": 50000,
+    "learning_starts": 500,
+    "gamma": 0.95,
+    "tau": 0.005,
+    "train_freq": 1,
+    "target_update": 500,
+    "exploration_init": 1.0,
+    "exploration_final": 0.05,
+    "exploration_frac": 0.5,
+    "net_arch": [
+      256,
+      256,
+      128
+    ],
+    "train_max_steps": 10,
+    "max_concurrent_failures": 3
+  },
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "torch": "2.14.1+cpu",
+    "gymnasium": "1.4.0",
+    "stable_baselines3": "2.9.2",
+    "scikit_learn": "1.6.1",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39"
+  }
+}
